@@ -1,9 +1,12 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SAND 360 Scanner</title><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#0f172a;color:#fff;font:16px system-ui,sans-serif}main{max-width:520px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:24px;margin:0}small,.muted{color:#a5b4c7}.badge{background:#14532d;color:#bbf7d0;padding:7px 10px;border-radius:20px;font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.card,.result,details{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px}.stats b{display:block;font-size:23px}.stats small{font-size:11px}.camera{position:relative;aspect-ratio:4/3;background:#020617;border-radius:16px;overflow:hidden}video{width:100%;height:100%;object-fit:cover}.frame{position:absolute;left:5%;top:14%;width:90%;height:72%;border:3px solid #4ade80;border-radius:9px;box-shadow:0 0 0 600px #0005;pointer-events:none}.hint{position:absolute;top:5%;width:100%;text-align:center;font-size:12px;text-shadow:0 1px 4px black;pointer-events:none}#status{text-align:center;padding:10px 0;min-height:44px;font-size:14px}.result{text-align:center}.number{font-size:40px;font-weight:800;color:#4ade80}.address{font-size:21px;font-weight:700;overflow-wrap:anywhere}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}button,input{font:inherit}button{min-height:48px;border:0;border-radius:11px;padding:10px;font-weight:700;cursor:pointer;background:#334155;color:white}button:disabled{opacity:.4;cursor:default}.primary{background:#22c55e;color:#052e16}.wide{grid-column:1/-1}.row{display:flex;gap:8px;align-items:center;background:#1e293b;border-radius:10px;padding:10px;margin:6px 0}.row div{flex:1;overflow-wrap:anywhere}.row b{color:#4ade80}.row button{font-size:13px}input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #64748b;background:#0f172a;color:white}dialog{width:min(92%,450px);background:#1e293b;color:white;border:1px solid #64748b;border-radius:16px;padding:16px}dialog::backdrop{background:#0009}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#crop{width:100%;background:white}summary{cursor:pointer}label{display:flex;align-items:center;gap:8px;padding:10px 0}input[type=checkbox]{width:20px;height:20px}h2{font-size:17px}#manual{display:none}#manual.show{display:block}
-[hidden]{display:none!important}.shutter{width:100%;min-height:64px;font-size:20px;background:#22c55e;color:#052e16;margin-top:10px}select{font:inherit;background:#1e293b;color:white;padding:12px;border:1px solid #64748b;border-radius:10px;flex:1}#snapshot{width:100%;border-radius:10px;margin-top:8px} </style></head><body><main><header><div><h1>SAND 360</h1><small>Escáner · lectura continua</small></div><span class="badge">V14 · RAYAS + 60%</span></header><section class="stats"><div class="card"><small>Paquetes</small><b id="total">0</b></div><div class="card"><small>Promedio por paquete</small><b id="average">—</b></div><div class="card"><small>Tiempo activo</small><b id="clock">00:00</b></div></section><label>Modo <select id="mode"><option value="manual">Obturador</option><option value="auto" selected>Automático</option></select></label><div class="camera"><video id="video" autoplay muted playsinline></video><div class="hint">Coloca la dirección en la mitad superior del recuadro</div><div class="frame"></div></div><label>Área de lectura <select id="region"><option value="smart" selected>Automático · rayas de etiqueta</option><option value="field">Campo J&T · versión anterior</option><option value="line">Línea de dirección</option><option value="manual">Recuadro manual</option></select></label><button id="shutter" class="shutter" disabled>● Capturar dirección</button><div class="buttons"><button id="torch" disabled>Linterna no disponible</button><button id="focus" disabled>Reenfocar</button></div><label id="zoomRow" hidden style="display:none">Zoom <input id="zoom" type="range" style="flex:1"></label><small id="focusQuality">Calidad de imagen: —</small><div id="status" role="status">Escáner detenido</div><section class="result"><small>ÚLTIMO PAQUETE</small><div class="number" id="number">000</div><div class="address" id="address">Esperando dirección</div><small id="quality">—</small></section><div class="buttons"><button class="primary wide" id="start">Activar escáner</button><button id="next" disabled>Siguiente paquete</button><button id="stop" disabled>Detener</button><button id="edit" disabled>Corregir último</button><button id="review" disabled>Revisar / escribir</button></div><label><input id="auto" type="checkbox" checked> Continuar automáticamente al retirar la etiqueta</label><details open><summary>Diagnóstico de lectura</summary><p class="muted">La imagen y el texto se procesan en el dispositivo; no se guardan ni se envían a Google Maps.</p><small id="fieldInfo">Campo: sin analizar</small><canvas id="crop"></canvas><small>Recorte enviado al OCR</small><canvas id="ocrCrop" style="width:100%;background:white"></canvas><pre id="raw">Sin lectura</pre><small id="ocrtime"></small></details><h2>Paquetes reconocidos</h2><div id="history"></div><dialog id="dialog"><form id="form"><h2 id="dialogTitle">Corregir dirección</h2><input id="input" type="text" required autocomplete="off"><div class="buttons"><button type="submit" class="primary">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form></dialog></main><script>
+[hidden]{display:none!important}.shutter{width:100%;min-height:64px;font-size:20px;background:#22c55e;color:#052e16;margin-top:10px}select{font:inherit;background:#1e293b;color:white;padding:12px;border:1px solid #64748b;border-radius:10px;flex:1}#snapshot{width:100%;border-radius:10px;margin-top:8px} </style><script type="importmap">
+{"imports":{"@paddleocr/paddleocr-js":"https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/dist/index.mjs","js-yaml":"https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/+esm","clipper-lib":"https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/+esm","@techstark/opencv-js":"https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/+esm","onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.mjs"}}
+</script></head><body><main><header><div><h1>SAND 360</h1><small>Escáner · lectura continua</small></div><span class="badge">V15 · DOBLE OCR</span></header><section class="stats"><div class="card"><small>Paquetes</small><b id="total">0</b></div><div class="card"><small>Promedio por paquete</small><b id="average">—</b></div><div class="card"><small>Tiempo activo</small><b id="clock">00:00</b></div></section><label>Motor OCR <select id="engine"><option value="paddle" selected>PaddleOCR · nuevo</option><option value="tesseract">Tesseract · V13</option></select></label><small id="engineState" class="muted">PaddleOCR se descarga al activar por primera vez.</small><label>Modo <select id="mode"><option value="manual">Obturador</option><option value="auto" selected>Automático</option></select></label><div class="camera"><video id="video" autoplay muted playsinline></video><div class="hint">Coloca la dirección en la mitad superior del recuadro</div><div class="frame"></div></div><label>Área de lectura <select id="region"><option value="field" selected>Recuadro grande · recomendado</option><option value="line">Línea de dirección</option><option value="manual">Recuadro manual</option></select></label><button id="shutter" class="shutter" disabled>● Capturar dirección</button><div class="buttons"><button id="torch" disabled>Linterna no disponible</button><button id="focus" disabled>Reenfocar</button></div><label id="zoomRow" hidden style="display:none">Zoom <input id="zoom" type="range" style="flex:1"></label><small id="focusQuality">Calidad de imagen: —</small><div id="status" role="status">Escáner detenido</div><section class="result"><small>ÚLTIMO PAQUETE</small><div class="number" id="number">000</div><div class="address" id="address">Esperando dirección</div><small id="quality">—</small></section><div class="buttons"><button class="primary wide" id="start">Activar escáner</button><button id="next" disabled>Siguiente paquete</button><button id="stop" disabled>Detener</button><button id="edit" disabled>Corregir último</button><button id="review" disabled>Revisar / escribir</button></div><label><input id="auto" type="checkbox" checked> Continuar automáticamente al retirar la etiqueta</label><details open><summary>Diagnóstico de lectura</summary><p class="muted">La imagen y el texto se procesan en el dispositivo; no se guardan ni se envían a Google Maps.</p><small id="fieldInfo">Campo: sin analizar</small><canvas id="crop"></canvas><small>Recorte enviado al OCR</small><canvas id="ocrCrop" style="width:100%;background:white"></canvas><pre id="raw">Sin lectura</pre><small id="ocrtime"></small></details><h2>Paquetes reconocidos</h2><div id="history"></div><dialog id="dialog"><form id="form"><h2 id="dialogTitle">Corregir dirección</h2><input id="input" type="text" required autocomplete="off"><div class="buttons"><button type="submit" class="primary">Guardar</button><button type="button" id="cancel">Cancelar</button></div></form></dialog></main><script>
 'use strict';
 const $=id=>document.getElementById(id), video=$('video'), crop=$('crop'), ctx=crop.getContext('2d',{willReadFrequently:true});
-let stream=null,worker=null,loading=null,running=false,busy=false,starting=false,waiting=false,session=0,timer=null,items=[],activeSince=0,activeMs=0,cycleStart=0,previous=null,acceptedSignature=null,changed=0,audio=null,editIndex=null,lastCandidate='',lastRaw='',retry=0,paused=false;
+let stream=null,worker=null,workerEngine=null,loading=null,running=false,busy=false,starting=false,waiting=false,session=0,timer=null,items=[],activeSince=0,activeMs=0,cycleStart=0,previous=null,acceptedSignature=null,changed=0,audio=null,editIndex=null,lastCandidate='',lastRaw='',retry=0,paused=false;
+const paddleMode=()=>$('engine').value==='paddle';
 const sayStatus=(t,c='#a5b4c7')=>{$('status').textContent=t;$('status').style.color=c;};
 function elapsed(){return activeMs+(running?performance.now()-activeSince:0)}
 function metrics(){let s=Math.floor(elapsed()/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('total').textContent=items.length;$('average').textContent=items.length?(items.reduce((a,b)=>a+b.seconds,0)/items.length).toFixed(1)+' s':'—';}
@@ -25,173 +28,26 @@ function parseAddress(text,allowDoubt=false){
 function normalize(text){return parseAddress(text,false)||parseAddress(text,true);}
 function acceptReading(address,confidence){return !!address&&Number(confidence)>=60;}
 function suggestion(text){return parseAddress(text,true)||text.split(/\r?\n/).find(l=>/\d{2,}[A-Z+ #\d]*-\d{2,}/i.test(l))?.trim()||'';}
-function capture(){let vw=video.videoWidth,vh=video.videoHeight,cw=video.clientWidth,ch=video.clientHeight;if(!vw||!vh||!cw||!ch)return false;let scale=Math.max(cw/vw,ch/vh),x=(cw*.05+(vw*scale-cw)/2)/scale,y=(ch*($('region').value==='line'?.43:$('region').value==='manual'?.32:.14)+(vh*scale-ch)/2)/scale,w=cw*.90/scale,h=ch*($('region').value==='line'?.14:$('region').value==='manual'?.36:.72)/scale;const target=['line','smart'].includes($('region').value)?1600:manualMode()?1200:(waiting?960:(retry%3===2?1200:960));crop.width=target;crop.height=Math.max(1,Math.round(target*h/w));ctx.filter=['line','smart'].includes($('region').value)?'grayscale(1)':manualMode()?'none':retry%3===1?'grayscale(1) contrast(1.45)':'grayscale(1) contrast(1.2)';ctx.drawImage(video,x,y,w,h,0,0,crop.width,crop.height);ctx.filter='none';return true;}
+function capture(){let vw=video.videoWidth,vh=video.videoHeight,cw=video.clientWidth,ch=video.clientHeight;if(!vw||!vh||!cw||!ch)return false;let scale=Math.max(cw/vw,ch/vh),x=(cw*.05+(vw*scale-cw)/2)/scale,y=(ch*($('region').value==='line'?.43:$('region').value==='manual'?.32:.14)+(vh*scale-ch)/2)/scale,w=cw*.90/scale,h=ch*($('region').value==='line'?.14:$('region').value==='manual'?.36:.72)/scale;const target=paddleMode()?1280:$('region').value==='line'?1600:manualMode()?1200:(waiting?960:(retry%3===2?1200:960));crop.width=target;crop.height=Math.max(1,Math.round(target*h/w));ctx.filter=paddleMode()?'none':$('region').value==='line'?'grayscale(1)':manualMode()?'none':retry%3===1?'grayscale(1) contrast(1.45)':'grayscale(1) contrast(1.2)';ctx.drawImage(video,x,y,w,h,0,0,crop.width,crop.height);ctx.filter='none';return true;}
 // Direct upper-field crop, without selecting potentially wrong dashed borders.
 const ocrCrop=$('ocrCrop'), oc=ocrCrop.getContext('2d');
-let retryBox=null, smartBox=null;
-const smartProbe=document.createElement('canvas'), sp=smartProbe.getContext('2d',{willReadFrequently:true});
-// Find dashed horizontal rules by geometry, without recognizing any characters.
-function findDashedRules(gray,W,H){
- const mask=new Uint8Array(W*H), offset=Math.max(3,Math.round(W*.008));
- for(let y=offset;y<H-offset;y++)for(let x=0;x<W;x++){
-  const i=y*W+x,v=gray[i],bg=(gray[i-offset*W]+gray[i+offset*W])/2;
-  mask[i]=v<bg-15&&v<185?1:0;
- }
- const rules=[], mid=(W-1)/2;
- for(let s=-.14;s<=.141;s+=.014){
-  const dx=Array.from({length:W},(_,x)=>Math.round(s*(x-mid)));
-  const candidates=[];
-  for(let y=offset;y<H-offset;y++){
-   let spans=[],start=-1,holes=0;
-   for(let x=0;x<=W;x++){
-    const yy=y+dx[x],on=x<W&&yy>=offset&&yy<H-offset&&mask[yy*W+x];
-    if(on){if(start<0)start=x;holes=0;}
-    else if(start>=0&&++holes>=2||x===W&&start>=0){
-     const end=x-holes+1,len=end-start;
-     if(len>=Math.max(3,W*.005)&&len<=W*.055)spans.push([start,end]);
-     start=-1;holes=0;
-    }
-   }
-   // Look for a long chain, allowing missing dashes on a folded label.
-   let group=[];
-   function add(){
-    if(group.length<7)return;
-    const left=group[0][0],right=group.at(-1)[1],span=right-left;
-    if(span<W*.38)return;
-    const lens=group.map(a=>a[1]-a[0]).sort((a,b)=>a-b),med=lens[Math.floor(lens.length/2)];
-    const regular=group.filter(a=>a[1]-a[0]>=med*.5&&a[1]-a[0]<=med*1.9).length/group.length;
-    if(regular<.68||med<W*.009)return;
-    const density=lens.reduce((a,b)=>a+b,0)/span;
-    if(density<.24||density>.88)return;
-    const gaps=group.slice(1).map((a,i)=>a[0]-group[i][1]).sort((a,b)=>a-b),mg=gaps[Math.floor(gaps.length/2)];
-    const gapRegular=gaps.filter(g=>g>=mg*.45&&g<=mg*2.1).length/gaps.length;
-    const score=group.length*regular*gapRegular+span/W*12+med*.5;
-    candidates.push({y,s,left,right,score,span});
-   }
-   for(const a of spans){if(group.length&&a[0]-group.at(-1)[1]>W*.07){add();group=[];}group.push(a);}add();
-  }
-  candidates.sort((a,b)=>b.score-a.score);
-  for(const r of candidates.slice(0,20))if(!rules.some(q=>Math.abs(q.y-r.y)<W*.009&&Math.abs(q.s-r.s)<.025))rules.push(r);
- }
- rules.sort((a,b)=>b.score-a.score);
- return rules.slice(0,50);
-}
-function chooseAddressRule(gray,W,H){
- const rules=findDashedRules(gray,W,H),mid=(W-1)/2;
- function textBelow(r){
-  const span=r.right-r.left, a=Math.max(0,Math.round(r.left)),b=Math.min(W,Math.round(r.right));let profile=[];
-  for(let dy=1;dy<=span*.14;dy++){
-   let n=0,total=0;
-   for(let x=a;x<b;x++){const y=Math.round(r.y+r.s*(x-mid)+dy);if(y<1||y>=H-1)continue;const v=gray[y*W+x];const bg=gray[Math.min(H-1,y+Math.max(4,Math.round(span*.025)))*W+x];if(v<170&&v<bg-14)n++;total++;}
-   profile.push(total?n/total:0);
-  }
-  const start=Math.max(2,Math.round(span*.009)),end=Math.min(profile.length,Math.round(span*.06));
-  let peak=0;for(let i=start;i<end;i++)peak=Math.max(peak,profile[i]);
-  let rest=profile.slice(Math.round(span*.085));let blank=rest.length?rest.reduce((a,b)=>a+b,0)/rest.length:0;
-  return {peak,blank,good:peak>.026&&blank<.105};
- }
- const candidates=[];
- for(const top of rules){
-  const p=textBelow(top);if(!p.good)continue;
-  const span=top.span, middle=top.y+span*.035;
-  // The guide is centered on the recipient's address, rather than sender or QR.
-  const distance=Math.abs(middle-H*.5)/H;
-  if(distance>.21)continue;
-  let pair=null,best=-Infinity;
-  for(const bottom of rules){
-   const gap=bottom.y-top.y, overlap=Math.min(top.right,bottom.right)-Math.max(top.left,bottom.left);
-   if(gap<span*.12||gap>span*.36||Math.abs(bottom.s-top.s)>.055||overlap<span*.72)continue;
-   const score=bottom.score*.55-Math.abs(gap/span-.225)*24;
-   if(score>best){pair=bottom;best=score;}
-  }
-  const score=top.score*.75+(pair?best+15:0)+p.peak*18-p.blank*65-distance*55;
-  candidates.push({top,pair,score});
- }
- candidates.sort((a,b)=>b.score-a.score);
- const best=candidates[0]; if(!best)return null;
- // A text baseline may resemble a dashed rule. Prefer a nearly parallel,
- // comparably strong rule immediately above it when the same lower border fits.
- const earlier=candidates.filter(c=>c.top.y<best.top.y-W*.008&&c.top.y>=best.top.y-W*.028&&Math.abs(c.top.s-best.top.s)<.035&&c.top.score>=best.top.score*.8&&c.score>=best.score-16&&(!best.pair||c.pair&&Math.abs(c.pair.y-best.pair.y)<W*.025)).sort((a,b)=>b.top.score-a.top.score)[0];
- const selected=earlier||best;
- // Refine using the geometric rule itself, not the text below it.
- const upper=rules.filter(q=>q.y<selected.top.y-W*.006&&q.y>=selected.top.y-W*.03&&Math.abs(q.s-selected.top.s)<.03&&q.score>=selected.top.score*.98&&Math.min(q.right,selected.top.right)-Math.max(q.left,selected.top.left)>selected.top.span*.6).sort((a,b)=>b.score-a.score)[0];
- if(upper)selected.top=upper;
- return selected;
-}
-// Reject nearby barcode and side-label ink when a long vertical frame edge is visible.
-function findFieldEdges(gray,W,H,rule,pair){
- const mid=(W-1)/2,span=Math.max(rule.span,pair?.span||0),low=Math.min(rule.left,pair?.left??rule.left),high=Math.max(rule.right,pair?.right??rule.right);
- function side(a,b){
-  let best=null;
-  for(let x=Math.max(3,Math.floor(a));x<Math.min(W-3,b);x++){
-   const y0=rule.y+rule.s*(x-mid);
-   for(let skew=-.10;skew<=.101;skew+=.05){
-    let n=0,hit=0,run=0,longest=0;
-    for(let dy=-W*.07;dy<W*.085;dy+=1){
-     const y=Math.round(y0+dy),xx=Math.round(x+skew*dy);if(y<0||y>=H||xx<3||xx>=W-3)continue;
-     const i=y*W+xx,v=gray[i];n++;
-     if(v<160&&v<(gray[i-3]+gray[i+3])/2-12){hit++;run++;longest=Math.max(longest,run);}else run=0;
-    }
-    const score=(hit+longest*.7)/Math.max(1,n);
-    if(hit/n>.60&&longest/n>.30&&(!best||score>best.score))best={x,score};
-   }
-  }
-  return best?.x??null;
- }
- const left=side(low-W*.18,low+W*.07),right=side(high-W*.065,high+W*.095);
- return {left,right,low,high};
-}
-
-function prepareSmart(source,alternate=false){
- const W=640,H=Math.max(1,Math.round(W*source.height/source.width));
- if(!alternate||!smartBox){
-  smartProbe.width=W;smartProbe.height=H;sp.drawImage(source,0,0,W,H);
-  const rgba=sp.getImageData(0,0,W,H).data,gray=new Uint8Array(W*H);
-  for(let i=0;i<gray.length;i++)gray[i]=rgba[i*4];
-  smartBox=chooseAddressRule(gray,W,H);if(smartBox)smartBox.edges=findFieldEdges(gray,W,H,smartBox.top,smartBox.pair);
- }
- if(!smartBox){
-  $('fieldInfo').textContent='Buscando raya punteada · centra la dirección';
-  ocrCrop.width=1;ocrCrop.height=1;
-  return null;
- }
- const {top:r,pair:b}=smartBox, scale=source.width/W;
- const span=Math.max(r.span,b?.span||0);
- const e=smartBox.edges;
- const l=e?.left!=null?e.left+3:Math.max(0,Math.min(r.left,b?.left??r.left)-W*.14),
-       right=e?.right!=null?e.right-3:Math.min(W,Math.max(r.right,b?.right??r.right)+W*.025);
- const y=Math.max(0,r.y+(alternate?-W*.008:W*.002));
- const height=Math.max(W*.054,span*.072)+(alternate?W*.013:0);
- const h=Math.min(height,H-y,b?b.y-y-W*.012:Infinity);
- if(h<10||right-l<50)return null;
- ocrCrop.width=Math.ceil((right-l)*scale)+24;ocrCrop.height=Math.ceil(h*scale)+24;
- oc.fillStyle='white';oc.fillRect(0,0,ocrCrop.width,ocrCrop.height);
- oc.save();oc.beginPath();oc.rect(12,12,ocrCrop.width-24,ocrCrop.height-24);oc.clip();
- // Undo the rule's tilt; only the narrow strip is sent to the OCR engine.
- // y_out = y_source - slope*(x_source - center) - crop_y
- oc.setTransform(1,-r.s,0,1,12-l*scale,12-y*scale+r.s*(W-1)/2*scale);
- oc.filter=alternate?'contrast(1.35)':'none';oc.drawImage(source,0,0);oc.restore();
- $('fieldInfo').textContent=(b?'Dos rayas detectadas':'Raya superior detectada')+' · '+(alternate?'banda ampliada':'primera línea')+' · inclinación '+Math.round(Math.atan(r.s)*180/Math.PI)+'°';
- return ocrCrop;
-}
-
+let retryBox=null;
 function prepareOCR(source,alternate=false){
- if($('region').value==='smart')return prepareSmart(source,alternate);
  const field=$('region').value==='field';
  let x=0,y=0,w=source.width,h=source.height;
- if(field&&!alternate){h=Math.ceil(h*.67);}
- if(field&&alternate&&retryBox){
+ if(field&&!alternate&&!paddleMode()){h=Math.ceil(h*.67);}
+ if(field&&alternate&&retryBox&&!paddleMode()){
   ({x,y,w,h}=retryBox);
  }
  ocrCrop.width=Math.max(1,Math.round(w));ocrCrop.height=Math.max(1,Math.round(h));
  oc.filter=$('region').value==='line'&&alternate?'contrast(1.5)':'none';oc.drawImage(source,x,y,w,h,0,0,ocrCrop.width,ocrCrop.height);oc.filter='none';
- $('fieldInfo').textContent=$('region').value==='line'?'Línea de dirección · lectura especializada':!field?'Recuadro manual':alternate?(retryBox?'Respaldo: línea de dirección ampliada':'Respaldo: imagen completa'):'Campo J&T: mitad superior, sin detección de rayas';
+ $('fieldInfo').textContent=paddleMode()?'PaddleOCR · detecta líneas de texto dentro del recuadro':$('region').value==='line'?'Línea de dirección · lectura especializada':!field?'Recuadro manual':alternate?(retryBox?'Respaldo: línea de dirección ampliada':'Respaldo: imagen completa'):'Campo J&T: mitad superior, sin detección de rayas';
  return ocrCrop;
 }
 async function readOCR(image,alternate=false){
- if(!image)return {data:{text:'',confidence:0},noField:true};
- const line=$('region').value==='line',smart=$('region').value==='smart';
- await worker.setParameters({tessedit_pageseg_mode:smart?(alternate?'6':'7'):line?'7':alternate?(retryBox?'7':'11'):'6',tessedit_char_whitelist:line&&alternate?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#-., /+':'',preserve_interword_spaces:'1'});
+ if(workerEngine==='paddle')return worker.recognize(image);
+ const line=$('region').value==='line';
+ await worker.setParameters({tessedit_pageseg_mode:line?'7':alternate?(retryBox?'7':'11'):'6',tessedit_char_whitelist:line&&alternate?'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#-., /+':'',preserve_interword_spaces:'1'});
  return worker.recognize(image);
 }
 function locateAddressLine(result){
@@ -202,7 +58,7 @@ function locateAddressLine(result){
  const x=Math.max(0,b.x0-pad),y=Math.max(0,b.y0-pad),right=Math.min(crop.width,b.x1+pad),bottom=Math.min(crop.height,b.y1+pad);
  return right>x&&bottom>y?{x,y,w:right-x,h:bottom-y}:null;
 }
-$('region').onchange=()=>{const line=$('region').value==='line',manual=$('region').value==='manual';const frame=document.querySelector('.frame');frame.style.top=line?'43%':manual?'32%':'14%';frame.style.height=line?'14%':manual?'36%':'72%';document.querySelector('.hint').textContent=line?'Centra la línea de dirección; evita las rayas':manual?'Coloca solo la dirección en el recuadro':$('region').value==='smart'?'Centra la dirección y las rayas en el recuadro':'Coloca la dirección en la mitad superior del recuadro';smartBox=null;};
+$('region').onchange=()=>{const line=$('region').value==='line',manual=$('region').value==='manual';const frame=document.querySelector('.frame');frame.style.top=line?'43%':manual?'32%':'14%';frame.style.height=line?'14%':manual?'36%':'72%';document.querySelector('.hint').textContent=line?'Centra la línea de dirección; evita las rayas':manual?'Coloca solo la dirección en el recuadro':'Coloca la dirección en la mitad superior del recuadro';};
 $('region').onchange();
 const tiny=document.createElement('canvas');tiny.width=32;tiny.height=12;const tc=tiny.getContext('2d',{willReadFrequently:true});
 function signature(){tc.drawImage(crop,0,0,32,12);let d=tc.getImageData(0,0,32,12).data;return Array.from({length:384},(_,i)=>d[i*4]);}
@@ -219,28 +75,68 @@ $('torch').onclick=async()=>{if(await setCameraOption('torch',!torchOn)){torchOn
 $('focus').onclick=async()=>{let t=cameraTrack(),c=t?.getCapabilities?.()||{};if(c.focusMode?.includes('single-shot'))await setCameraOption('focusMode','single-shot');await setCameraOption('focusMode','continuous');resetGate();};
 $('zoom').onchange=async()=>{await setCameraOption('zoom',Number($('zoom').value));resetGate();};
 function beep(n){try{if(audio?.state==='running'){let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.12);}if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance('Paquete '+n);u.lang='es-CO';speechSynthesis.speak(u);}}catch(e){}}
-function render(){let p=items.at(-1);$('number').textContent=String(p?.id||0).padStart(3,'0');$('address').textContent=p?.address||'Esperando dirección';$('quality').textContent=p?`${p.manual?'Revisado manualmente':'Confianza OCR '+Math.round(p.confidence)+'%'} · ${p.seconds.toFixed(1)} s`:'—';$('edit').disabled=!p;let list=$('history');list.replaceChildren();items.slice().reverse().forEach(p=>{let row=document.createElement('div');row.className='row';let box=document.createElement('div'),b=document.createElement('b');b.textContent='#'+String(p.id).padStart(3,'0')+' ';box.append(b,document.createTextNode(p.address));let btn=document.createElement('button');btn.textContent='Editar';btn.onclick=()=>openEdit(p.id-1);row.append(box,btn);list.append(row);});metrics();}
-function register(address,confidence,manual=false){let n=items.length+1;items.push({id:n,address,confidence,manual,seconds:Math.max(0,(performance.now()-cycleStart)/1000)});waiting=true;acceptedSignature=signature();changed=0;previous=null;retry=0;$('next').disabled=!running;$('review').disabled=true;render();beep(n);frameColor('#4ade80');sayStatus('Registrado. Retira completamente la etiqueta.','#4ade80');}
+function render(){let p=items.at(-1);$('number').textContent=String(p?.id||0).padStart(3,'0');$('address').textContent=p?.address||'Esperando dirección';$('quality').textContent=p?`${p.manual?'Revisado manualmente':(p.engine==='paddle'?'PaddleOCR':'Tesseract')+' · '+Math.round(p.confidence)+'%'} · ${p.seconds.toFixed(1)} s`:'—';$('edit').disabled=!p;let list=$('history');list.replaceChildren();items.slice().reverse().forEach(p=>{let row=document.createElement('div');row.className='row';let box=document.createElement('div'),b=document.createElement('b');b.textContent='#'+String(p.id).padStart(3,'0')+' ';box.append(b,document.createTextNode(p.address));let btn=document.createElement('button');btn.textContent='Editar';btn.onclick=()=>openEdit(p.id-1);row.append(box,btn);list.append(row);});metrics();}
+function register(address,confidence,manual=false){let n=items.length+1;items.push({id:n,address,confidence,manual,engine:workerEngine,seconds:Math.max(0,(performance.now()-cycleStart)/1000)});waiting=true;acceptedSignature=signature();changed=0;previous=null;retry=0;$('next').disabled=!running;$('review').disabled=true;render();beep(n);frameColor('#4ade80');sayStatus('Registrado. Retira completamente la etiqueta.','#4ade80');}
 const manualMode=()=>$('mode').value==='manual';
-function controls(){ $('shutter').hidden=!manualMode(); $('shutter').disabled=!running||busy||paused; $('mode').disabled=busy||starting;$('region').disabled=busy||starting; $('next').disabled=manualMode()||!running||!waiting; $('auto').parentElement.hidden=manualMode(); }
+function controls(){ $('shutter').hidden=!manualMode(); $('shutter').disabled=!running||busy||paused; $('engine').disabled=running||busy||starting;$('mode').disabled=busy||starting;$('region').disabled=busy||starting; $('next').disabled=manualMode()||!running||!waiting; $('auto').parentElement.hidden=manualMode(); }
 function schedule(ms=100){clearTimeout(timer);controls();if(running&&!paused&&!manualMode())timer=setTimeout(scan,ms);}
 const frozen=document.createElement('canvas');
 async function shoot(){if(!running||busy||paused||!manualMode())return;waiting=false;retry=0;lastCandidate='';$('next').disabled=true;$('review').disabled=true;cycleStart=performance.now();if(!capture()){sayStatus('Cámara todavía no lista');return;} // Preserve one frame for every OCR attempt.
- frozen.width=crop.width; frozen.height=crop.height;frozen.getContext('2d').drawImage(crop,0,0);busy=true;controls();frameColor('#fbbf24');const token=session;const t=performance.now();try{for(let i=0;i<2;i++){if(i){ctx.filter='contrast(1.4)';ctx.drawImage(frozen,0,0);ctx.filter='none';await worker.setParameters({tessedit_pageseg_mode:retryBox?'7':'11'});}sayStatus(i?'Segundo intento sobre la misma foto…':'Procesando captura…','#fbbf24');if(!i)retryBox=null;let r=await readOCR(prepareOCR(crop,i>0),i>0);if(r.noField&&$('region').value==='smart'){sayStatus('No se encontraron las rayas. Centra la dirección o cambia el área de lectura.','#fbbf24');$('review').disabled=false;return;}if(!i)retryBox=locateAddressLine(r);if(!running||token!==session||paused)return;let a=normalize(r.data.text),c=r.data.confidence;lastRaw=r.data.text;lastCandidate=a||suggestion(lastRaw)||lastCandidate;$('raw').textContent=lastRaw||'(sin texto)';$('ocrtime').textContent='Captura: '+((performance.now()-t)/1000).toFixed(2)+' s · confianza '+Math.round(c)+'%';if(acceptReading(a,c)){register(a,c);$('next').disabled=true;sayStatus('Registrado. Coloca el siguiente paquete y captura.','#4ade80');return;}}$('review').disabled=false;frameColor('#f87171');sayStatus('No se confirmó la dirección. Captura otra vez o corrige el texto.','#fbbf24');}catch(e){if(token===session){$('review').disabled=false;sayStatus('Error OCR: '+e.message,'#f87171');}}finally{try{if(worker)await worker.setParameters({tessedit_pageseg_mode:'6'});}catch(e){}busy=false;controls();}}
+ frozen.width=crop.width; frozen.height=crop.height;frozen.getContext('2d').drawImage(crop,0,0);busy=true;controls();frameColor('#fbbf24');const token=session;const t=performance.now();try{for(let i=0;i<(paddleMode()?1:2);i++){if(i){ctx.filter='contrast(1.4)';ctx.drawImage(frozen,0,0);ctx.filter='none';await worker.setParameters({tessedit_pageseg_mode:retryBox?'7':'11'});}sayStatus(i?'Segundo intento sobre la misma foto…':'Procesando captura…','#fbbf24');if(!i)retryBox=null;let r=await readOCR(prepareOCR(crop,i>0),i>0);if(!i)retryBox=locateAddressLine(r);if(!running||token!==session||paused)return;let a=normalize(r.data.text),c=r.data.confidence;lastRaw=r.raw||r.data.text;lastCandidate=a||suggestion(lastRaw)||lastCandidate;$('raw').textContent=lastRaw||'(sin texto)';$('ocrtime').textContent='Captura: '+((performance.now()-t)/1000).toFixed(2)+' s · confianza '+Math.round(c)+'%';if(acceptReading(a,c)){register(a,c);$('next').disabled=true;sayStatus('Registrado. Coloca el siguiente paquete y captura.','#4ade80');return;}}$('review').disabled=false;frameColor('#f87171');sayStatus('No se confirmó la dirección. Captura otra vez o corrige el texto.','#fbbf24');}catch(e){if(token===session){$('review').disabled=false;sayStatus('Error OCR: '+e.message,'#f87171');}}finally{try{if(worker)await worker.setParameters({tessedit_pageseg_mode:'6'});}catch(e){}busy=false;controls();}}
 $('shutter').onclick=shoot;$('mode').onchange=()=>{clearTimeout(timer);waiting=items.length>0&&waiting;controls();sayStatus(manualMode()?'Coloca la etiqueta y pulsa Capturar':'Modo automático');schedule();};
 async function scan(){if(!running||busy||paused||!worker)return;if(!capture()){schedule(400);return;}let sig=signature();if(waiting){if($('auto').checked){ // Require a sustained visual change, then a frame without a recognizable address before rearming.
  if(difference(sig,acceptedSignature)>35)changed++;else changed=0;
- if(changed>=2){busy=true;let token=session;try{let r=await readOCR($('region').value==='smart'?prepareOCR(crop,false):crop);if(running&&token===session&&!normalize(r.data.text)){waiting=false;previous=null;retry=0;lastCandidate='';$('review').disabled=true;cycleStart=performance.now();resetGate();$('next').disabled=true;sayStatus('Listo para el siguiente paquete','#4ade80');}}catch(e){}finally{busy=false;changed=0;}}}schedule(150);return;}
+ if(changed>=2){busy=true;let token=session;try{let r=await readOCR(paddleMode()?prepareOCR(crop):crop);if(running&&token===session&&!normalize(r.data.text)){waiting=false;previous=null;retry=0;lastCandidate='';$('review').disabled=true;cycleStart=performance.now();resetGate();$('next').disabled=true;sayStatus('Listo para el siguiente paquete','#4ade80');}}catch(e){}finally{busy=false;changed=0;}}}schedule(150);return;}
  const q=qualityCheck();$('focusQuality').textContent=`Nitidez: ${q.sharp.toFixed(1)} · Movimiento: ${q.motion.toFixed(1)} · Sin bloqueo`;
  // Quality is informational only: never block OCR on movement or sharpness.
  lastOCR=performance.now();frameColor('#fbbf24');
- busy=true;const token=session;try{sayStatus('Leyendo dirección…','#fbbf24');let t=performance.now();retryBox=null;let smart=$('region').value==='smart',alt=smart&&retry%2===1;if(smart)smartBox=null;let r=await readOCR(prepareOCR(crop,alt),alt);if(r.noField&&$('region').value==='smart'){if(running&&token===session){sayStatus('Buscando las rayas · acerca y centra la dirección','#fbbf24');$('ocrtime').textContent='Esperando campo · sin ejecutar OCR';$('raw').textContent='Sin lectura nueva: no se detectaron las rayas.';}return;}retryBox=locateAddressLine(r);if(!running||token!==session||paused||waiting)return;let a=normalize(r.data.text),c=r.data.confidence;if(!acceptReading(a,c)&&!['manual','smart'].includes($('region').value)){sayStatus('Probando lectura de respaldo…','#fbbf24');await worker.setParameters({tessedit_pageseg_mode:retryBox?'7':'11'});try{r=await readOCR(prepareOCR(crop,true),true);}finally{await worker.setParameters({tessedit_pageseg_mode:'6'});}if(!running||token!==session||paused||waiting)return;a=normalize(r.data.text);c=r.data.confidence;}lastRaw=r.data.text;lastCandidate=a||suggestion(lastRaw);$('raw').textContent=lastRaw||'(sin texto)';$('ocrtime').textContent='OCR: '+((performance.now()-t)/1000).toFixed(2)+' s · confianza '+Math.round(c)+'%';$('review').disabled=false;retry++;if(acceptReading(a,c)){register(a,c);}else{previous=a?{address:a,confidence:c}:null;sayStatus(a?'Dirección detectada, confianza '+Math.round(c)+'% (mínimo 60%).':'Sin dirección válida · intento '+retry+' · puedes escribirla.', '#fbbf24');}}catch(e){if(token===session)sayStatus('Error OCR: '+e.message,'#f87171');}finally{busy=false;if(running)schedule(100);}}
-async function initWorker(){if(worker)return worker;if(!loading){loading=(async()=>{if(!window.Tesseract)throw Error('No se cargó Tesseract; revisa internet');let w=await Tesseract.createWorker('spa');try{await w.setParameters({tessedit_pageseg_mode:'6'});worker=w;return w;}catch(e){await w.terminate();throw e;}})().finally(()=>{loading=null;});}return loading;}
-async function start(){if(starting||running||busy)return;starting=true;$('start').disabled=true;let token=++session;try{let AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=audio||new AC();audio.resume().catch(()=>{});}sayStatus('Activando cámara y preparando OCR…');let prep=initWorker();prep.catch(()=>{});let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});if(token!==session){s.getTracks().forEach(t=>t.stop());return;}stream=s;video.srcObject=s;await video.play();$('stop').disabled=false;await setupCamera();await prep;if(token!==session)return;running=true;$('review').disabled=false;activeSince=performance.now();cycleStart=activeSince;resetGate();waiting=false;previous=null;retry=0;sayStatus(manualMode()?'Coloca la etiqueta y pulsa Capturar':'Escáner listo','#4ade80');schedule();}catch(e){stop();sayStatus('Error: '+e.message,'#f87171');}finally{starting=false;$('start').disabled=running||busy;controls();}}
+ busy=true;const token=session;try{sayStatus('Leyendo con '+(paddleMode()?'PaddleOCR':'Tesseract')+'…','#fbbf24');let t=performance.now();retryBox=null;let r=await readOCR(prepareOCR(crop,false));retryBox=locateAddressLine(r);if(!running||token!==session||paused||waiting)return;let a=normalize(r.data.text),c=r.data.confidence;if(!acceptReading(a,c)&&$('region').value!=='manual'&&!paddleMode()){sayStatus('Probando lectura de respaldo…','#fbbf24');await worker.setParameters({tessedit_pageseg_mode:retryBox?'7':'11'});try{r=await readOCR(prepareOCR(crop,true),true);}finally{await worker.setParameters({tessedit_pageseg_mode:'6'});}if(!running||token!==session||paused||waiting)return;a=normalize(r.data.text);c=r.data.confidence;}lastRaw=r.raw||r.data.text;lastCandidate=a||suggestion(lastRaw);$('raw').textContent=lastRaw||'(sin texto)';$('ocrtime').textContent='OCR: '+((performance.now()-t)/1000).toFixed(2)+' s · confianza '+Math.round(c)+'%';$('review').disabled=false;retry++;if(acceptReading(a,c)){register(a,c);}else{previous=a?{address:a,confidence:c}:null;sayStatus(a?'Dirección detectada, confianza '+Math.round(c)+'% (mínimo 60%).':'Sin dirección válida · intento '+retry+' · puedes escribirla.', '#fbbf24');}}catch(e){if(token===session)sayStatus('Error OCR: '+e.message,'#f87171');}finally{busy=false;if(running)schedule(100);}}
+// Adapt Paddle's line-level scores and geometry to the existing scanner interface.
+function adaptPaddle(result){
+ const entries=(result?.items||[]).map(item=>{
+  const p=item.poly||[], xs=p.map(v=>Array.isArray(v)?v[0]:v.x),ys=p.map(v=>Array.isArray(v)?v[1]:v.y);
+  const good=xs.length&&xs.every(Number.isFinite)&&ys.every(Number.isFinite);
+  return {text:String(item.text||'').trim(),confidence:Math.max(0,Math.min(100,Number(item.score||0)*100)),bbox:good?{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}:null};
+ }).filter(l=>l.text);
+ const rows=[];
+ for(const l of entries.filter(l=>l.bbox).sort((a,b)=>a.bbox.y0-b.bbox.y0)){
+  const b=l.bbox,cy=(b.y0+b.y1)/2,h=Math.max(1,b.y1-b.y0);
+  let group=rows.find(r=>Math.abs(r.cy-cy)<Math.max(r.h,h)*.52&&Math.max(r.left-b.x1,b.x0-r.right,0)<Math.max(r.h,h)*5);
+  if(!group){group={cy,h,left:b.x0,right:b.x1,parts:[]};rows.push(group);}
+  group.parts.push(l);group.left=Math.min(group.left,b.x0);group.right=Math.max(group.right,b.x1);
+ }
+ const merged=rows.filter(r=>r.parts.length>1).map(r=>{
+  const p=r.parts.sort((a,b)=>a.bbox.x0-b.bbox.x0);
+  return {text:p.map(l=>l.text).join(' '),confidence:Math.min(...p.map(l=>l.confidence)),bbox:{x0:Math.min(...p.map(l=>l.bbox.x0)),y0:Math.min(...p.map(l=>l.bbox.y0)),x1:Math.max(...p.map(l=>l.bbox.x1)),y1:Math.max(...p.map(l=>l.bbox.y1))}};
+ });
+ const candidates=[...entries,...merged].filter(l=>normalize(l.text)).sort((a,b)=>{
+  // Prefer a complete apartment if visible on the same line, then confidence.
+  const ap=l=>/Apto /i.test(normalize(l.text)||'')?1:0;
+  return ap(b)-ap(a)||b.confidence-a.confidence;
+ });
+ const best=candidates[0],raw=entries.map(l=>l.text).join('\n');
+ return {data:{text:best?best.text:raw,confidence:best?best.confidence:0,lines:best?[best,...entries]:entries},raw};
+}
+async function createPaddle(){
+ $('engineState').textContent='Cargando PaddleOCR y modelos. La primera descarga puede tardar…';
+ const {PaddleOCR}=await import('@paddleocr/paddleocr-js');
+ const model=await PaddleOCR.create({lang:'es',ocrVersion:'PP-OCRv6',ortOptions:{backend:'wasm',numThreads:1,wasmPaths:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'},textRecognitionBatchSize:4});
+ return {setParameters:async()=>{},recognize:async(image)=>{const [res]=await model.predict(image);return adaptPaddle(res);},terminate:async()=>model.dispose()};
+}
+async function initWorker(){
+ if(loading){try{await loading;}catch(e){if(paddleMode())throw e;}}
+ if(worker&&workerEngine!==$('engine').value){await worker.terminate();worker=null;workerEngine=null;}
+ if(worker)return worker;
+ if(!loading&&paddleMode()){
+  loading=(async()=>{try{worker=await createPaddle();workerEngine='paddle';$('engineState').textContent='PaddleOCR listo · español · procesamiento local';return worker;}catch(e){$('engineState').textContent='PaddleOCR no arrancó: '+e.message+' · Puedes seleccionar Tesseract.';throw e;}})().finally(()=>{loading=null;});
+  return loading;
+ }
+if(worker)return worker;if(!loading){loading=(async()=>{if(!window.Tesseract)throw Error('No se cargó Tesseract; revisa internet');let w=await Tesseract.createWorker('spa');try{await w.setParameters({tessedit_pageseg_mode:'6'});worker=w;workerEngine='tesseract';$('engineState').textContent='Tesseract listo · V13';return w;}catch(e){await w.terminate();throw e;}})().finally(()=>{loading=null;});}return loading;}
+async function start(){if(starting||running||busy)return;starting=true;$('start').disabled=true;controls();let token=++session;try{let AC=window.AudioContext||window.webkitAudioContext;if(AC){audio=audio||new AC();audio.resume().catch(()=>{});}sayStatus('Activando cámara y preparando '+(paddleMode()?'PaddleOCR (primera carga puede tardar)':'Tesseract')+'…');let prep=initWorker();prep.catch(()=>{});let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});if(token!==session){s.getTracks().forEach(t=>t.stop());return;}stream=s;video.srcObject=s;await video.play();$('stop').disabled=false;await setupCamera();await prep;if(token!==session)return;running=true;$('review').disabled=false;activeSince=performance.now();cycleStart=activeSince;resetGate();waiting=false;previous=null;retry=0;sayStatus(manualMode()?'Coloca la etiqueta y pulsa Capturar':'Escáner listo','#4ade80');schedule();}catch(e){stop();sayStatus('Error: '+e.message,'#f87171');}finally{starting=false;$('start').disabled=running||busy;controls();}}
 function stop(){session++;if(running)activeMs+=performance.now()-activeSince;running=false;waiting=false;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('torch').disabled=true;$('focus').disabled=true;$('zoomRow').style.display='none';frameColor('#94a3b8');$('stop').disabled=true;$('next').disabled=true;$('review').disabled=true;$('start').disabled=starting||busy;sayStatus('Escáner detenido');metrics();controls();if(busy){let check=setInterval(()=>{if(!busy&&!starting){clearInterval(check);$('start').disabled=running;}},150);}}
 function next(){if(!running||!waiting)return;waiting=false;previous=null;retry=0;lastCandidate='';$('review').disabled=true;cycleStart=performance.now();resetGate();$('next').disabled=true;sayStatus('Buscando siguiente dirección');schedule();}
 function openEdit(index){if(busy)return;paused=true;clearTimeout(timer);controls();editIndex=index;$('dialogTitle').textContent=index===null?'Revisar dirección':'Corregir dirección';$('input').value=index===null?(lastCandidate||lastRaw.split(/\r?\n/).find(l=>/\b(?:calle|carrera|cra|cll|cl|kr|diagonal|transversal)\.?\s*\d/i.test(l))?.trim()||''):items[index].address;$('dialog').showModal();$('input').focus();}
 $('form').onsubmit=e=>{e.preventDefault();let a=$('input').value.trim();if(!a)return;if(editIndex===null){if(running&&!waiting){session++;register(a,0,true);}}else{items[editIndex].address=a;items[editIndex].manual=true;render();}$('dialog').close();};$('dialog').addEventListener('close',()=>{paused=false;schedule();});$('cancel').onclick=()=>$('dialog').close();$('start').onclick=start;$('stop').onclick=stop;$('next').onclick=next;$('edit').onclick=()=>openEdit(items.length-1);$('review').onclick=()=>{if(running&&!waiting)openEdit(null);};$('auto').onchange=()=>{changed=0;};window.addEventListener('pagehide',()=>{stop();if(worker){worker.terminate().catch(()=>{});worker=null;}});
-// Start model loading early, without requesting camera access.
-controls();initWorker().catch(()=>{});
+// Only load the selected OCR engine when the operator starts the scanner.
+controls();$('engine').onchange=()=>{$('engineState').textContent=paddleMode()?'PaddleOCR se descarga al activar por primera vez.':'Tesseract · motor de la V13';};
 </script></body></html>
